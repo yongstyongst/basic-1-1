@@ -1032,3 +1032,188 @@ body {
 [data-theme="dark"] .footer {
     background-color: #020617;
 }
+
+/* ========================================
+   14. Responsive Design
+======================================== */
+
+/* 작은 모바일 화면 */
+@media (max-width: 479px) {
+
+    /* 섹션 여백 */
+    section {
+        padding: var(--spacing-2xl)
+                 var(--spacing-md);
+    }
+
+    /* 네비게이션 */
+    .navbar {
+        padding: 0 var(--spacing-md);
+        gap: var(--spacing-sm);
+    }
+
+    /* 로고 크기 */
+    .logo {
+        font-size: 1.25rem;
+    }
+
+    /* Hero 소개 문구 */
+    .hero-description {
+        font-size: 1rem;
+    }
+
+    /* Hero 버튼 세로 배치 */
+    .hero-buttons {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .hero-buttons .btn {
+        width: 100%;
+    }
+
+    /* 섹션 제목 */
+    .section-title {
+        font-size: 1.75rem;
+    }
+
+    /* Skills 카드 */
+    .skill-card {
+        padding: var(--spacing-lg);
+    }
+
+    /* Contact 폼 */
+    .contact-form {
+        padding: var(--spacing-md);
+    }
+
+    /* 스크롤 탑 버튼 */
+    .scroll-top {
+        right: var(--spacing-md);
+        bottom: var(--spacing-md);
+
+        width: 44px;
+        height: 44px;
+    }
+
+}
+/* 모바일 Hero 영역 추가 보완 */
+@media (max-width: 767px) {
+
+    .hero {
+        min-height: 65vh;
+        min-height: 65svh;
+    }
+
+    .hero h1,
+    .hero-description {
+        word-break: keep-all;
+        overflow-wrap: break-word;
+    }
+
+}
+
+/* 태블릿 화면 추가 보완 */
+@media (min-width: 768px) and (max-width: 1023px) {
+
+    /* 네비게이션 메뉴 간격 */
+    .nav-menu {
+        gap: var(--spacing-md);
+    }
+
+    .nav-menu a {
+        font-size: 0.875rem;
+    }
+
+    .logo {
+        font-size: 1.25rem;
+    }
+
+    /* Hero 영역 높이 */
+    .hero {
+        min-height: 75vh;
+        min-height: 75svh;
+    }
+
+    /* 자기소개 영역 간격 */
+    .about-content {
+        gap: var(--spacing-xl);
+    }
+
+    .about-text {
+        min-width: 0;
+        word-break: keep-all;
+        overflow-wrap: break-word;
+    }
+
+    /* Skills 카드 2열 배치 */
+    .skills-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .skill-card {
+        padding: var(--spacing-lg);
+    }
+
+}
+
+/* 데스크톱 화면 */
+@media (min-width: 1024px) {
+
+    /* 전체 섹션 여백 */
+    section {
+        padding: 80px var(--spacing-xl);
+    }
+
+    /* 네비게이션 메뉴 간격 */
+    .nav-menu {
+        gap: var(--spacing-xl);
+    }
+
+    /* Hero 영역 높이 */
+    .hero {
+        min-height: calc(100vh - var(--header-height));
+        min-height: calc(100svh - var(--header-height));
+    }
+
+    /* 섹션 제목 크기 */
+    .section-title {
+        font-size: 2.5rem;
+        margin-bottom: var(--spacing-xl);
+    }
+
+    /* About 영역 간격 */
+    .about-content {
+        gap: var(--spacing-3xl);
+    }
+
+    .about-text {
+        min-width: 0;
+        word-break: keep-all;
+        overflow-wrap: break-word;
+    }
+
+    /* Skills 카드 4열 배치 */
+    .skills-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    .skill-card {
+        padding: var(--spacing-lg);
+    }
+
+    .skill-card h3 {
+        overflow-wrap: break-word;
+    }
+
+    /* 프로젝트 카드 여백 */
+    .project-card {
+        padding: var(--spacing-xl);
+    }
+
+    /* Contact 폼 여백 */
+    .contact-form {
+        padding: var(--spacing-xl);
+    }
+
+}
