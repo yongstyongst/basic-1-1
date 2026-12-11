@@ -37,6 +37,9 @@ let repositories = [];
 
 let projects = [];
 
+// 현재 선택된 프로젝트 언어
+let selectedLanguage = "All";
+
 let projectState = "idle";
 
 let projectError = "";
@@ -67,6 +70,10 @@ const skillCards = document.querySelectorAll(".skill-card");
 
 /* Projects */
 const projectsGrid = document.querySelector("#projects-grid");
+
+// 프로젝트 언어별 필터 영역
+const projectFilters = document.querySelector("#project-filters");
+
 const projectsStatus = document.querySelector("#projects-status");
 
 /* Contact */
@@ -1030,7 +1037,7 @@ const fetchRepositories = async () => {
 
 
         /* 프로젝트 존재 여부 확인 */
-        if (projects.length === 0) {
+        if (getFilteredProjects().length === 0) {
 
             projectState = "empty";
 
@@ -1206,10 +1213,94 @@ const createProjectCard = (project) => {
 
 };
 
+/* ========================================
+   BONUS 01. Project Language Filters
+======================================== */
 
+// 프로젝트 언어 목록 추출
+const getProjectLanguages = () => {
+
+    const languages = projects.map(
+        (project) => project.language
+    );
+
+    return ["All", ...new Set(languages)];
+
+};
+
+
+// 필터 버튼 동적 생성
+const renderProjectFilters = () => {
+
+    projectFilters.innerHTML = "";
+
+    if (projectState !== "success") {
+        return;
+    }
+
+    const languages = getProjectLanguages();
+
+    if (!languages.includes(selectedLanguage)) {
+        selectedLanguage = "All";
+    }
+
+    languages.forEach((language) => {
+
+        const button = document.createElement("button");
+
+        button.type = "button";
+
+        button.classList.add("filter-button");
+
+        button.textContent = language;
+
+        const isActive = selectedLanguage === language;
+
+        button.classList.toggle("active", isActive);
+
+        button.setAttribute(
+            "aria-pressed",
+            String(isActive)
+        );
+
+        button.addEventListener("click", () => {
+
+            selectedLanguage = language;
+
+            renderProjects();
+
+            const activeButton =
+                projectFilters.querySelector(".active");
+
+            activeButton?.focus();
+
+        });
+
+        projectFilters.appendChild(button);
+
+    });
+
+};
+
+// 선택된 언어에 따라 프로젝트 필터링
+const getFilteredProjects = () => {
+
+    if (selectedLanguage === "All") {
+
+        return projects;
+
+    }
+
+    return projects.filter(
+        (project) => project.language === selectedLanguage
+    );
+
+};
 
 /* 전체 프로젝트 화면 표시 */
 const renderProjects = () => {
+
+        renderProjectFilters();
 
     /* 기존 화면 초기화 */
     projectsGrid.innerHTML = "";
@@ -1262,7 +1353,7 @@ const renderProjects = () => {
             projectsStatus.textContent =
                 `총 ${projects.length}개의 프로젝트를 불러왔습니다.`;
 
-            projects.forEach((project) => {
+            getFilteredProjects().forEach((project) => {
 
                 const card = createProjectCard(project);
 
