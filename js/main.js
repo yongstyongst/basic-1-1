@@ -76,15 +76,6 @@ const scrollTopButton = document.querySelector("#scroll-top");
 const sections = document.querySelectorAll("main section");
 
 
-/* ========================================
-   04. Temporary Form Protection
-======================================== */
-
-/* Contact 기능 구현 전 기본 제출 방지 */
-contactForm.addEventListener("submit", (event) => {
-    event.preventDefault();
-});
-
 
 /* ========================================
    05. Initialization
@@ -514,3 +505,344 @@ const initScrollReveal = () => {
 
 /* 등장 애니메이션 초기화 */
 initScrollReveal();
+
+
+
+/* ========================================
+   11. Contact Form Validation
+======================================== */
+
+/* 이메일 정규표현식 */
+const emailPattern =
+    /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+
+/* Contact 폼 입력값 가져오기 */
+const getFormValues = () => {
+
+    return {
+
+        name: nameInput.value.trim(),
+
+        email: emailInput.value.trim(),
+
+        message: messageInput.value.trim()
+
+    };
+
+};
+
+
+/* 이메일 형식 검사 */
+const isValidEmail = (email) => {
+
+    return emailPattern.test(email);
+
+};
+
+
+/* Contact 폼 유효성 검사 */
+const validateForm = (formValues) => {
+
+    const errors = {};
+
+
+    /* 이름 검사 */
+    if (!formValues.name) {
+
+        errors.name = "이름을 입력해 주세요.";
+
+    }
+
+
+    /* 이메일 검사 */
+    if (!formValues.email) {
+
+        errors.email = "이메일을 입력해 주세요.";
+
+    } else if (!isValidEmail(formValues.email)) {
+
+        errors.email =
+            "올바른 이메일 주소를 입력해 주세요.";
+
+    }
+
+
+    /* 문의 내용 검사 */
+    if (!formValues.message) {
+
+        errors.message = "문의 내용을 입력해 주세요.";
+
+    }
+
+
+    return errors;
+
+};
+
+
+/* 개별 입력창 오류 표시 */
+const showFieldError = (
+    inputElement,
+    errorElement,
+    errorMessage
+) => {
+
+    inputElement.classList.add("invalid");
+
+    inputElement.setAttribute(
+        "aria-invalid",
+        "true"
+    );
+
+    errorElement.textContent = errorMessage;
+
+};
+
+
+/* 개별 입력창 오류 제거 */
+const clearFieldError = (
+    inputElement,
+    errorElement
+) => {
+
+    inputElement.classList.remove("invalid");
+
+    inputElement.removeAttribute("aria-invalid");
+
+    errorElement.textContent = "";
+
+};
+
+
+/* 전체 오류 초기화 */
+const clearFormErrors = () => {
+
+    clearFieldError(nameInput, nameError);
+
+    clearFieldError(emailInput, emailError);
+
+    clearFieldError(messageInput, messageError);
+
+    formStatus.textContent = "";
+
+    formStatus.classList.remove(
+        "success",
+        "error"
+    );
+
+};
+
+
+/* 전체 오류 화면 표시 */
+const renderFormErrors = (errors) => {
+
+    if (errors.name) {
+
+        showFieldError(
+            nameInput,
+            nameError,
+            errors.name
+        );
+
+    }
+
+
+    if (errors.email) {
+
+        showFieldError(
+            emailInput,
+            emailError,
+            errors.email
+        );
+
+    }
+
+
+    if (errors.message) {
+
+        showFieldError(
+            messageInput,
+            messageError,
+            errors.message
+        );
+
+    }
+
+};
+
+
+/* 첫 번째 오류 입력창으로 이동 */
+const focusFirstError = (errors) => {
+
+    if (errors.name) {
+
+        nameInput.focus();
+
+    } else if (errors.email) {
+
+        emailInput.focus();
+
+    } else if (errors.message) {
+
+        messageInput.focus();
+
+    }
+
+};
+
+
+/* Contact 폼 제출 처리 */
+const handleContactSubmit = (event) => {
+
+    /* 브라우저 기본 제출 동작 방지 */
+    event.preventDefault();
+
+
+    /* 기존 오류 초기화 */
+    clearFormErrors();
+
+
+    /* 현재 입력값 가져오기 */
+    const formValues = getFormValues();
+
+
+    /* 폼 유효성 검사 */
+    const errors = validateForm(formValues);
+
+
+    /* 오류 존재 여부 확인 */
+    if (Object.keys(errors).length > 0) {
+
+        renderFormErrors(errors);
+
+        formStatus.textContent =
+            "입력 내용을 다시 확인해 주세요.";
+
+        formStatus.classList.add("error");
+
+        focusFirstError(errors);
+
+        return;
+
+}
+
+       
+
+/* 검사 통과 */
+contactForm.reset();
+
+/* 입력창 오류 초기화 */
+clearFormErrors();
+
+/* 성공 메시지 표시 */
+formStatus.textContent =
+    "입력값 검사가 완료되었습니다. " +
+    "현재 데모에서는 실제 메시지가 전송되지 않습니다.";
+
+formStatus.classList.add("success");
+
+
+};
+
+
+/* Contact 폼 제출 이벤트 등록 */
+contactForm.addEventListener(
+    "submit",
+    handleContactSubmit
+);
+
+/* ========================================
+   12. Real-time Form Validation
+======================================== */
+
+/* 개별 입력창 실시간 검사 */
+const validateField = (
+    fieldName,
+    inputElement,
+    errorElement
+) => {
+
+/* 새로운 입력이 시작되면 이전 성공 메시지 제거 */
+if (formStatus.classList.contains("success")) {
+
+    formStatus.textContent = "";
+
+    formStatus.classList.remove("success");
+
+}
+
+    /* 현재 입력값 가져오기 */
+    const formValues = getFormValues();
+
+
+    /* 전체 입력값 검사 */
+    const errors = validateForm(formValues);
+
+
+    /* 현재 입력창의 오류 확인 */
+    if (errors[fieldName]) {
+
+        showFieldError(
+            inputElement,
+            errorElement,
+            errors[fieldName]
+        );
+
+    } else {
+
+        clearFieldError(
+            inputElement,
+            errorElement
+        );
+
+    }
+
+
+    /* 모든 입력값이 정상이라면
+       기존 폼 오류 메시지 제거 */
+    if (Object.keys(errors).length === 0) {
+
+        formStatus.textContent = "";
+
+        formStatus.classList.remove("error");
+
+    }
+
+};
+
+
+/* 이름 실시간 검사 */
+nameInput.addEventListener("input", () => {
+
+    validateField(
+        "name",
+        nameInput,
+        nameError
+    );
+
+});
+
+
+/* 이메일 실시간 검사 */
+emailInput.addEventListener("input", () => {
+
+    validateField(
+        "email",
+        emailInput,
+        emailError
+    );
+
+});
+
+
+/* 문의 내용 실시간 검사 */
+messageInput.addEventListener("input", () => {
+
+    validateField(
+        "message",
+        messageInput,
+        messageError
+    );
+
+});
