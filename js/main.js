@@ -200,6 +200,20 @@ renderMenu();
 /* 테마 저장 키 */
 const themeStorageKey = "theme";
 
+// 시스템 다크 모드 설정 감지
+const systemThemeQuery = window.matchMedia(
+    "(prefers-color-scheme: dark)"
+);
+
+
+// 시스템 테마 확인
+const getSystemTheme = () => {
+
+    return systemThemeQuery.matches
+        ? "dark"
+        : "light";
+
+};
 
 /* 테마 상태를 화면에 반영 */
 const renderTheme = () => {
@@ -241,21 +255,34 @@ const saveTheme = () => {
 };
 
 
-/* 저장된 테마 설정 불러오기 */
+// 저장된 테마 또는 시스템 테마 불러오기
 const loadTheme = () => {
+
+    let savedTheme = null;
 
     try {
 
-        const savedTheme =
-            localStorage.getItem(themeStorageKey);
-
-        isDarkMode = savedTheme === "dark";
+        savedTheme = localStorage.getItem(themeStorageKey);
 
     } catch (error) {
 
-        isDarkMode = false;
+        console.warn("Failed to load saved theme.", error);
 
-        console.warn("테마 설정 불러오기 실패:", error);
+    }
+
+    // 사용자가 저장한 테마 우선 적용
+    if (savedTheme === "dark" || savedTheme === "light") {
+
+        isDarkMode = savedTheme === "dark";
+
+        console.log("Theme source: localStorage");
+
+    } else {
+
+        // 저장된 테마가 없다면 시스템 테마 적용
+        isDarkMode = getSystemTheme() === "dark";
+
+        console.log("Theme source: System");
 
     }
 
@@ -1549,3 +1576,48 @@ const initTypingAnimation = () => {
 
 // 타이핑 애니메이션 초기화
 initTypingAnimation();
+/* ========================================
+   BONUS 03. System Theme Detection
+======================================== */
+
+// 시스템 테마 변경 감지
+const handleSystemThemeChange = (event) => {
+
+    let savedTheme = null;
+
+    try {
+
+        savedTheme = localStorage.getItem(themeStorageKey);
+
+    } catch (error) {
+
+        console.warn("Failed to read saved theme.", error);
+
+    }
+
+    // 사용자 설정이 있으면 시스템 테마 변경 무시
+    if (savedTheme === "dark" || savedTheme === "light") {
+
+        return;
+
+    }
+
+    // 시스템 테마 적용
+    isDarkMode = event.matches;
+
+    // 화면 테마 변경
+    renderTheme();
+
+    console.log(
+        "System theme changed:",
+        isDarkMode ? "dark" : "light"
+    );
+
+};
+
+
+// 시스템 테마 변경 이벤트 등록
+systemThemeQuery.addEventListener(
+    "change",
+    handleSystemThemeChange
+);
