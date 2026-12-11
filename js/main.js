@@ -26,9 +26,22 @@ const portfolioTitle = "Nursing × AI × Software";
    02. State Variables
 ======================================== */
 
+/* 웹사이트 인터랙션 상태 */
 let isDarkMode = false;
 let isMenuOpen = false;
 let scrollPosition = 0;
+
+
+/* GitHub 프로젝트 상태 */
+let repositories = [];
+
+let projects = [];
+
+let projectState = "idle";
+
+let projectError = "";
+
+let retryAvailableAt = 0;
 
 
 /* ========================================
@@ -382,46 +395,6 @@ window.addEventListener(
 /* 초기 스크롤 상태 적용 */
 handleScroll();
 
-/* ========================================
-   Scroll Reveal Animation
-======================================== */
-
-.reveal {
-
-    opacity: 0;
-
-    transform: translateY(30px);
-
-    transition:
-        opacity 0.6s ease,
-        transform 0.6s ease;
-
-}
-
-
-.reveal.visible {
-
-    opacity: 1;
-
-    transform: translateY(0);
-
-}
-
-
-/* 모션 감소 설정 지원 */
-@media (prefers-reduced-motion: reduce) {
-
-    .reveal {
-
-        opacity: 1;
-
-        transform: none;
-
-        transition: none;
-
-    }
-
-}
 
 /* ========================================
    10. Scroll Reveal Animation
@@ -846,3 +819,528 @@ messageInput.addEventListener("input", () => {
     );
 
 });
+
+
+
+
+
+/* ========================================
+   13. GitHub Repository API
+======================================== */
+
+/* 프로젝트 데이터 가공 */
+const transformRepositories = (repositoryList) => {
+
+    return repositoryList.map((repository) => {
+
+        /* 구조 분해 할당 */
+        const {
+
+            id,
+            name,
+            description,
+            language,
+            stargazers_count: stars,
+            html_url: url
+
+        } = repository;
+
+
+        /* 새로운 프로젝트 객체 반환 */
+        return {
+
+            id,
+
+            name,
+
+            description:
+                description || "프로젝트 설명이 없습니다.",
+
+            language:
+                language || "언어 미지정",
+
+            stars,
+
+            url
+
+        };
+
+    });
+
+};
+
+
+/* GitHub API 오류 메시지 처리 */
+const getApiErrorMessage = (response) => {
+
+    const status = response.status;
+
+
+    /* 접근 제한 및 요청 제한 */
+    if (status === 403 || status === 429) {
+
+        const remaining =
+            response.headers.get("x-ratelimit-remaining");
+
+        const reset =
+            Number(response.headers.get("x-ratelimit-reset"));
+
+        const retryAfter =
+            Number(response.headers.get("retry-after"));
+
+
+        /* 최소 60초 동안 재요청 제한 */
+        retryAvailableAt = Math.max(
+            Date.now() + 60000,
+            remaining === "0" ? reset * 1000 : 0,
+            Date.now() + retryAfter * 1000
+        );
+
+
+        return "GitHub API 접근 또는 요청이 제한되었습니다. 잠시 후 다시 시도해 주세요.";
+
+    }
+
+
+    /* 사용자 또는 주소 오류 */
+    if (status === 404) {
+
+        return "GitHub 사용자 또는 요청 주소를 확인해 주세요.";
+
+    }
+
+
+    /* 서버 오류 */
+    if (status >= 500) {
+
+        return "GitHub 서버에 일시적인 오류가 발생했습니다.";
+
+    }
+
+
+    /* 기타 HTTP 오류 */
+    return `GitHub API 요청 실패 (HTTP ${status})`;
+
+};
+
+/* GitHub 저장소 데이터 가져오기 */
+const fetchRepositories = async () => {
+
+    /* API 요청 초기 상태 */
+    projectState = "loading";
+
+    projectError = "";
+
+    repositories = [];
+
+    projects = [];
+
+
+    try {
+
+        console.log("GitHub API 요청 시작");
+
+
+        /* GitHub API 요청 */
+        const response = await fetch(githubApiUrl);
+
+
+        /* HTTP 상태 코드 확인 */
+        console.log(
+            "HTTP Status:",
+            response.status
+        );
+
+
+        /* HTTP 오류 검사 */
+        if (!response.ok) {
+
+            throw new Error(
+                getApiErrorMessage(response)
+            );
+
+        }
+
+
+        /* JSON 데이터 변환 */
+        const data = await response.json();
+
+
+        /* 배열 데이터 확인 */
+        if (!Array.isArray(data)) {
+
+            throw new Error(
+                "올바른 저장소 데이터가 아닙니다."
+            );
+
+        }
+
+
+        /* 원본 저장소 데이터 저장 */
+        repositories = data;
+
+
+        /* 프로젝트 데이터 가공 */
+        projects = transformRepositories(repositories);
+
+
+        /* 프로젝트 존재 여부 확인 */
+        if (projects.length === 0) {
+
+            projectState = "empty";
+
+        } else {
+
+            projectState = "success";
+
+        }
+
+
+        /* 원본 데이터 확인 */
+        console.log(
+            "GitHub 원본 데이터:",
+            repositories
+        );
+
+
+        /* 가공된 데이터 확인 */
+        console.log(
+            "가공된 프로젝트 데이터:",
+            projects
+        );
+
+
+        /* 프로젝트 개수 확인 */
+        console.log(
+            "프로젝트 개수:",
+            projects.length
+        );
+
+
+        /* 표 형태로 출력 */
+        console.table(projects);
+
+
+    } catch (error) {
+
+        projectState = "error";
+
+        projectError = error.message;
+
+        repositories = [];
+
+        projects = [];
+
+
+        console.error(
+            "GitHub API 요청 실패:",
+            projectError
+        );
+
+
+    } finally {
+
+        console.log(
+            "Project State:",
+            projectState
+        );
+
+        console.log(
+            "Project Error:",
+            projectError
+        );
+
+        console.log(
+            "GitHub API 요청 처리 종료"
+        );
+
+    }
+
+};
+
+
+
+/* ========================================
+   14. Dynamic Project Rendering
+======================================== */
+
+/* 개별 프로젝트 카드 생성 */
+const createProjectCard = (project) => {
+
+    /* 구조 분해 할당 */
+    const {
+        name,
+        description,
+        language,
+        stars,
+        url
+    } = project;
+
+
+    /* 프로젝트 카드 생성 */
+    const card = document.createElement("article");
+
+    card.classList.add("project-card");
+
+
+    /* 프로젝트 제목 */
+    const title = document.createElement("h3");
+
+    title.textContent = name;
+
+
+    /* 프로젝트 설명 */
+    const descriptionElement =
+        document.createElement("p");
+
+    descriptionElement.classList.add(
+        "project-description"
+    );
+
+    descriptionElement.textContent = description;
+
+
+    /* 프로젝트 메타 정보 */
+    const meta = document.createElement("div");
+
+    meta.classList.add("project-meta");
+
+
+    /* 프로그래밍 언어 */
+    const languageElement =
+        document.createElement("span");
+
+    languageElement.classList.add(
+        "project-language"
+    );
+
+    languageElement.textContent = language;
+
+
+    /* GitHub Star 개수 */
+    const starsElement =
+        document.createElement("span");
+
+    starsElement.classList.add("project-stars");
+
+    starsElement.textContent = `★ ${stars}`;
+
+
+    /* GitHub 저장소 링크 */
+    const link = document.createElement("a");
+
+    link.classList.add("project-link");
+
+    link.href = url;
+
+    link.target = "_blank";
+
+    link.rel = "noopener noreferrer";
+
+    link.textContent = "View on GitHub ↗";
+
+
+    /* 메타 정보 조립 */
+    meta.appendChild(languageElement);
+
+    meta.appendChild(starsElement);
+
+
+    /* 프로젝트 카드 조립 */
+    card.appendChild(title);
+
+    card.appendChild(descriptionElement);
+
+    card.appendChild(meta);
+
+    card.appendChild(link);
+
+
+    /* 완성된 프로젝트 카드 반환 */
+    return card;
+
+};
+
+
+
+/* 전체 프로젝트 화면 표시 */
+const renderProjects = () => {
+
+    /* 기존 화면 초기화 */
+    projectsGrid.innerHTML = "";
+
+    projectsStatus.innerHTML = "";
+
+    projectsStatus.classList.remove(
+        "loading",
+        "success",
+        "empty",
+        "error"
+    );
+
+
+    /* 현재 로딩 상태를 접근성 속성에 반영 */
+    projectsGrid.setAttribute(
+        "aria-busy",
+        String(projectState === "loading")
+    );
+
+
+    /* 상태별 화면 렌더링 */
+    switch (projectState) {
+
+        case "idle":
+
+            projectsStatus.textContent =
+                "프로젝트 목록을 준비하고 있습니다.";
+
+            break;
+
+
+        case "loading":
+
+            projectsStatus.classList.add("loading");
+
+            projectsStatus.innerHTML = `
+                <div class="loading-spinner"
+                     aria-hidden="true"></div>
+                <p>GitHub 프로젝트를 불러오는 중입니다.</p>
+            `;
+
+            break;
+
+
+        case "success":
+
+            projectsStatus.classList.add("success");
+
+            projectsStatus.textContent =
+                `총 ${projects.length}개의 프로젝트를 불러왔습니다.`;
+
+            projects.forEach((project) => {
+
+                const card = createProjectCard(project);
+
+                projectsGrid.appendChild(card);
+
+            });
+
+            break;
+
+
+        case "empty":
+
+            projectsStatus.classList.add("empty");
+
+            projectsStatus.textContent =
+                "등록된 공개 프로젝트가 없습니다.";
+
+            break;
+
+
+        
+case "error": {
+
+    projectsStatus.classList.add("error");
+
+
+    /* 오류 메시지 생성 */
+    const errorTitle = document.createElement("p");
+
+    errorTitle.textContent =
+        "프로젝트를 불러오지 못했습니다.";
+
+
+    /* 상세 오류 메시지 */
+    const errorDetail = document.createElement("p");
+
+    errorDetail.textContent =
+        projectError || "네트워크 연결을 확인해 주세요.";
+
+
+    /* 재시도 버튼 생성 */
+    const retryButton = document.createElement("button");
+
+    retryButton.type = "button";
+
+    retryButton.classList.add(
+        "btn",
+        "btn-primary",
+        "retry-button"
+    );
+
+    retryButton.textContent = "다시 시도";
+
+
+    /* 재시도 이벤트 등록 */
+    retryButton.addEventListener("click", () => {
+
+        /* 요청 제한 시간 확인 */
+        if (Date.now() < retryAvailableAt) {
+
+            const remainingSeconds = Math.ceil(
+                (retryAvailableAt - Date.now()) / 1000
+            );
+
+            errorDetail.textContent =
+                `${remainingSeconds}초 후 다시 시도해 주세요.`;
+
+            return;
+
+        }
+
+
+        /* 중복 요청 방지 */
+        if (projectState === "loading") {
+
+            return;
+
+        }
+
+
+        /* GitHub API 재요청 */
+        initProjects();
+
+    });
+
+
+    /* 오류 화면 조립 */
+    projectsStatus.appendChild(errorTitle);
+
+    projectsStatus.appendChild(errorDetail);
+
+    projectsStatus.appendChild(retryButton);
+
+
+    break;
+
+}
+
+
+    }
+
+};
+
+
+/* 프로젝트 초기화 */
+const initProjects = async () => {
+
+    /* 로딩 상태 설정 */
+    projectState = "loading";
+
+    renderProjects();
+
+
+    /* GitHub 데이터 가져오기 */
+    await fetchRepositories();
+
+
+    /* 최종 결과 화면 표시 */
+    renderProjects();
+
+};
+
+
+/* 프로젝트 기능 초기 실행 */
+initProjects();
+
