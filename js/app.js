@@ -26,25 +26,50 @@ const portfolioTitle = "Nursing × AI × Software";
    02. State Variables
 ======================================== */
 
+/* ========================================
+   Centralized State Management
+   중앙 집중식 상태 관리
+======================================== */
+
+const STATE = {
+
+    // 테마 상태
+    isDarkMode: false,
+
+    // 모바일 메뉴 상태
+    isMenuOpen: false,
+
+    // 스크롤 위치
+    scrollPosition: 0,
+
+    // GitHub API 원본 데이터
+    repositories: [],
+
+    // 가공된 프로젝트 데이터
+    projects: [],
+
+    // 프로젝트 언어 필터
+    selectedLanguage: "All",
+
+    // API 요청 상태
+    projectState: "idle",
+
+    // API 오류 메시지
+    projectError: "",
+
+    // API 재요청 가능 시간
+    retryAvailableAt: 0
+
+};
+
 /* 웹사이트 인터랙션 상태 */
-let isDarkMode = false;
-let isMenuOpen = false;
-let scrollPosition = 0;
 
 
 /* GitHub 프로젝트 상태 */
-let repositories = [];
 
-let projects = [];
 
 // 현재 선택된 프로젝트 언어
-let selectedLanguage = "All";
 
-let projectState = "idle";
-
-let projectError = "";
-
-let retryAvailableAt = 0;
 
 
 /* ========================================
@@ -112,20 +137,20 @@ const renderMenu = () => {
 
     navMenu.classList.toggle(
         "active",
-        isMenuOpen
+        STATE.isMenuOpen
     );
 
     menuToggle.textContent =
-        isMenuOpen ? "✕" : "☰";
+        STATE.isMenuOpen ? "✕" : "☰";
 
     menuToggle.setAttribute(
         "aria-expanded",
-        String(isMenuOpen)
+        String(STATE.isMenuOpen)
     );
 
     menuToggle.setAttribute(
         "aria-label",
-        isMenuOpen ? "메뉴 닫기" : "메뉴 열기"
+        STATE.isMenuOpen ? "메뉴 닫기" : "메뉴 열기"
     );
 
 };
@@ -134,7 +159,7 @@ const renderMenu = () => {
 /* 메뉴 열기 및 닫기 */
 const toggleMenu = () => {
 
-    isMenuOpen = !isMenuOpen;
+    STATE.isMenuOpen = !STATE.isMenuOpen;
 
     renderMenu();
 
@@ -144,7 +169,7 @@ const toggleMenu = () => {
 /* 메뉴 닫기 */
 const closeMenu = () => {
 
-    isMenuOpen = false;
+    STATE.isMenuOpen = false;
 
     renderMenu();
 
@@ -166,7 +191,7 @@ navLinks.forEach((link) => {
 /* ESC 키 입력 */
 document.addEventListener("keydown", (event) => {
 
-    if (event.key === "Escape" && isMenuOpen) {
+    if (event.key === "Escape" && STATE.isMenuOpen) {
 
         closeMenu();
 
@@ -220,15 +245,15 @@ const renderTheme = () => {
 
     htmlElement.setAttribute(
         "data-theme",
-        isDarkMode ? "dark" : "light"
+        STATE.isDarkMode ? "dark" : "light"
     );
 
     themeToggle.textContent =
-        isDarkMode ? "☀️" : "🌙";
+        STATE.isDarkMode ? "☀️" : "🌙";
 
     themeToggle.setAttribute(
         "aria-label",
-        isDarkMode
+        STATE.isDarkMode
             ? "라이트 모드로 전환"
             : "다크 모드로 전환"
     );
@@ -243,7 +268,7 @@ const saveTheme = () => {
 
         localStorage.setItem(
             themeStorageKey,
-            isDarkMode ? "dark" : "light"
+            STATE.isDarkMode ? "dark" : "light"
         );
 
     } catch (error) {
@@ -273,14 +298,14 @@ const loadTheme = () => {
     // 사용자가 저장한 테마 우선 적용
     if (savedTheme === "dark" || savedTheme === "light") {
 
-        isDarkMode = savedTheme === "dark";
+        STATE.isDarkMode = savedTheme === "dark";
 
         console.log("Theme source: localStorage");
 
     } else {
 
         // 저장된 테마가 없다면 시스템 테마 적용
-        isDarkMode = getSystemTheme() === "dark";
+        STATE.isDarkMode = getSystemTheme() === "dark";
 
         console.log("Theme source: System");
 
@@ -292,7 +317,7 @@ const loadTheme = () => {
 /* 테마 전환 */
 const toggleTheme = () => {
 
-    isDarkMode = !isDarkMode;
+    STATE.isDarkMode = !STATE.isDarkMode;
 
     renderTheme();
 
@@ -405,7 +430,7 @@ const renderHeader = () => {
 
     header.classList.toggle(
         "scrolled",
-        scrollPosition >= headerScrollThreshold
+        STATE.scrollPosition >= headerScrollThreshold
     );
 
 };
@@ -416,7 +441,7 @@ const renderScrollTop = () => {
 
     scrollTopButton.classList.toggle(
         "active",
-        scrollPosition >= scrollTopThreshold
+        STATE.scrollPosition >= scrollTopThreshold
     );
 
 };
@@ -425,7 +450,7 @@ const renderScrollTop = () => {
 /* 현재 스크롤 위치 확인 */
 const handleScroll = () => {
 
-    scrollPosition = window.scrollY;
+    STATE.scrollPosition = window.scrollY;
 
     renderHeader();
 
@@ -485,7 +510,7 @@ const revealElements = document.querySelectorAll(
     ".about-content, " +
     "#skills .section-title, " +
     ".skill-card, " +
-    "#projects .section-title, " +
+    "#STATE.projects .section-title, " +
     "#contact .section-title, " +
     ".contact-form"
 );
@@ -969,7 +994,7 @@ const getApiErrorMessage = (response) => {
 
 
         /* 최소 60초 동안 재요청 제한 */
-        retryAvailableAt = Math.max(
+        STATE.retryAvailableAt = Math.max(
             Date.now() + 60000,
             remaining === "0" ? reset * 1000 : 0,
             Date.now() + retryAfter * 1000
@@ -1006,13 +1031,13 @@ const getApiErrorMessage = (response) => {
 const fetchRepositories = async () => {
 
     /* API 요청 초기 상태 */
-    projectState = "loading";
+    STATE.projectstate = "loading";
 
-    projectError = "";
+    STATE.projectError = "";
 
-    repositories = [];
+    STATE.repositories = [];
 
-    projects = [];
+    STATE.projects = [];
 
 
     try {
@@ -1056,21 +1081,21 @@ const fetchRepositories = async () => {
 
 
         /* 원본 저장소 데이터 저장 */
-        repositories = data;
+        STATE.repositories = data;
 
 
         /* 프로젝트 데이터 가공 */
-        projects = transformRepositories(repositories);
+        STATE.projects = transformRepositories(STATE.repositories);
 
 
         /* 프로젝트 존재 여부 확인 */
         if (getFilteredProjects().length === 0) {
 
-            projectState = "empty";
+            STATE.projectstate = "empty";
 
         } else {
 
-            projectState = "success";
+            STATE.projectstate = "success";
 
         }
 
@@ -1078,42 +1103,42 @@ const fetchRepositories = async () => {
         /* 원본 데이터 확인 */
         console.log(
             "GitHub 원본 데이터:",
-            repositories
+            STATE.repositories
         );
 
 
         /* 가공된 데이터 확인 */
         console.log(
             "가공된 프로젝트 데이터:",
-            projects
+            STATE.projects
         );
 
 
         /* 프로젝트 개수 확인 */
         console.log(
             "프로젝트 개수:",
-            projects.length
+            STATE.projects.length
         );
 
 
         /* 표 형태로 출력 */
-        console.table(projects);
+        console.table(STATE.projects);
 
 
     } catch (error) {
 
-        projectState = "error";
+        STATE.projectstate = "error";
 
-        projectError = error.message;
+        STATE.projectError = error.message;
 
-        repositories = [];
+        STATE.repositories = [];
 
-        projects = [];
+        STATE.projects = [];
 
 
         console.error(
             "GitHub API 요청 실패:",
-            projectError
+            STATE.projectError
         );
 
 
@@ -1121,12 +1146,12 @@ const fetchRepositories = async () => {
 
         console.log(
             "Project State:",
-            projectState
+            STATE.projectstate
         );
 
         console.log(
             "Project Error:",
-            projectError
+            STATE.projectError
         );
 
         console.log(
@@ -1247,7 +1272,7 @@ const createProjectCard = (project) => {
 // 프로젝트 언어 목록 추출
 const getProjectLanguages = () => {
 
-    const languages = projects.map(
+    const languages = STATE.projects.map(
         (project) => project.language
     );
 
@@ -1257,18 +1282,19 @@ const getProjectLanguages = () => {
 
 
 // 필터 버튼 동적 생성
+// 필터 버튼 동적 생성
 const renderProjectFilters = () => {
 
     projectFilters.innerHTML = "";
 
-    if (projectState !== "success") {
+    if (STATE.projectstate !== "success") {
         return;
     }
 
     const languages = getProjectLanguages();
 
-    if (!languages.includes(selectedLanguage)) {
-        selectedLanguage = "All";
+    if (!languages.includes(STATE.selectedLanguage)) {
+        STATE.selectedLanguage = "All";
     }
 
     languages.forEach((language) => {
@@ -1281,7 +1307,10 @@ const renderProjectFilters = () => {
 
         button.textContent = language;
 
-        const isActive = selectedLanguage === language;
+        // 이벤트 위임에 사용할 언어 정보
+        button.dataset.language = language;
+
+        const isActive = STATE.selectedLanguage === language;
 
         button.classList.toggle("active", isActive);
 
@@ -1289,19 +1318,6 @@ const renderProjectFilters = () => {
             "aria-pressed",
             String(isActive)
         );
-
-        button.addEventListener("click", () => {
-
-            selectedLanguage = language;
-
-            renderProjects();
-
-            const activeButton =
-                projectFilters.querySelector(".active");
-
-            activeButton?.focus();
-
-        });
 
         projectFilters.appendChild(button);
 
@@ -1312,14 +1328,14 @@ const renderProjectFilters = () => {
 // 선택된 언어에 따라 프로젝트 필터링
 const getFilteredProjects = () => {
 
-    if (selectedLanguage === "All") {
+    if (STATE.selectedLanguage === "All") {
 
-        return projects;
+        return STATE.projects;
 
     }
 
-    return projects.filter(
-        (project) => project.language === selectedLanguage
+    return STATE.projects.filter(
+        (project) => project.language === STATE.selectedLanguage
     );
 
 };
@@ -1345,12 +1361,12 @@ const renderProjects = () => {
     /* 현재 로딩 상태를 접근성 속성에 반영 */
     projectsGrid.setAttribute(
         "aria-busy",
-        String(projectState === "loading")
+        String(STATE.projectstate === "loading")
     );
 
 
     /* 상태별 화면 렌더링 */
-    switch (projectState) {
+    switch (STATE.projectstate) {
 
         case "idle":
 
@@ -1378,7 +1394,7 @@ const renderProjects = () => {
             projectsStatus.classList.add("success");
 
             projectsStatus.textContent =
-                `총 ${projects.length}개의 프로젝트를 불러왔습니다.`;
+                `총 ${STATE.projects.length}개의 프로젝트를 불러왔습니다.`;
 
             getFilteredProjects().forEach((project) => {
 
@@ -1418,7 +1434,7 @@ case "error": {
     const errorDetail = document.createElement("p");
 
     errorDetail.textContent =
-        projectError || "네트워크 연결을 확인해 주세요.";
+        STATE.projectError || "네트워크 연결을 확인해 주세요.";
 
 
     /* 재시도 버튼 생성 */
@@ -1439,10 +1455,10 @@ case "error": {
     retryButton.addEventListener("click", () => {
 
         /* 요청 제한 시간 확인 */
-        if (Date.now() < retryAvailableAt) {
+        if (Date.now() < STATE.retryAvailableAt) {
 
             const remainingSeconds = Math.ceil(
-                (retryAvailableAt - Date.now()) / 1000
+                (STATE.retryAvailableAt - Date.now()) / 1000
             );
 
             errorDetail.textContent =
@@ -1454,7 +1470,7 @@ case "error": {
 
 
         /* 중복 요청 방지 */
-        if (projectState === "loading") {
+        if (STATE.projectstate === "loading") {
 
             return;
 
@@ -1489,7 +1505,7 @@ case "error": {
 const initProjects = async () => {
 
     /* 로딩 상태 설정 */
-    projectState = "loading";
+    STATE.projectstate = "loading";
 
     renderProjects();
 
@@ -1603,14 +1619,14 @@ const handleSystemThemeChange = (event) => {
     }
 
     // 시스템 테마 적용
-    isDarkMode = event.matches;
+    STATE.isDarkMode = event.matches;
 
     // 화면 테마 변경
     renderTheme();
 
     console.log(
         "System theme changed:",
-        isDarkMode ? "dark" : "light"
+        STATE.isDarkMode ? "dark" : "light"
     );
 
 };
@@ -1620,4 +1636,54 @@ const handleSystemThemeChange = (event) => {
 systemThemeQuery.addEventListener(
     "change",
     handleSystemThemeChange
+);
+/* ========================================
+   Event Delegation
+   프로젝트 필터 이벤트 위임
+======================================== */
+
+// 부모 요소에서 필터 버튼 클릭 처리
+const handleProjectFilterClick = (event) => {
+
+    const button = event.target.closest(
+        ".filter-button[data-language]"
+    );
+
+    // 필터 버튼 이외의 클릭은 무시
+    if (!button || !projectFilters.contains(button)) {
+        return;
+    }
+
+    // 선택된 언어 정보 확인
+    const language = button.dataset.language;
+
+    // 유효하지 않은 언어는 무시
+    if (!getProjectLanguages().includes(language)) {
+        return;
+    }
+
+    // 동일한 필터의 불필요한 재렌더링 방지
+    if (STATE.selectedLanguage === language) {
+        return;
+    }
+
+    // 상태 변경
+    STATE.selectedLanguage = language;
+
+    // 화면 재렌더링
+    renderProjects();
+
+    // 키보드 포커스 유지
+    const activeButton =
+        projectFilters.querySelector(".active");
+
+    activeButton?.focus();
+
+};
+
+
+// Event Delegation: 부모 요소에 한 번만 등록
+projectFilters.addEventListener(
+    "click",
+    handleProjectFilterClick
 );
