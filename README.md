@@ -514,26 +514,25 @@ Flexbox를 선택하였습니다.
 
 ```text
 basic-1-1/
-│
 ├── index.html
-│
 ├── css/
-│   └── style.css
-│
+│   └── styles.css
 ├── js/
-│   └── main.js
-│
+│   └── app.js
 ├── images/
 │   └── profile.png
-│
+├── screenshots/
+│   ├── desktop.png
+│   ├── mobile.png
+│   └── dark-mode.png
 └── README.md
 ```
 
 | 파일 | 역할 |
 | --- | --- |
 | index.html | 웹사이트 구조 및 콘텐츠 |
-| css/style.css | 디자인, 반응형 레이아웃 및 테마 |
-| js/main.js | 인터랙션, 유효성 검사 및 API 연동 |
+| css/styles.css | 디자인, 반응형 레이아웃 및 테마 |
+| js/app.js | 인터랙션, 유효성 검사 및 API 연동 |
 | images/profile.png | 프로필 이미지 및 파비콘 |
 | README.md | 프로젝트 설명서 |
 

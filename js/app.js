@@ -1031,7 +1031,7 @@ const getApiErrorMessage = (response) => {
 const fetchRepositories = async () => {
 
     /* API 요청 초기 상태 */
-    STATE.projectstate = "loading";
+    STATE.projectState = "loading";
 
     STATE.projectError = "";
 
@@ -1091,11 +1091,11 @@ const fetchRepositories = async () => {
         /* 프로젝트 존재 여부 확인 */
         if (getFilteredProjects().length === 0) {
 
-            STATE.projectstate = "empty";
+            STATE.projectState = "empty";
 
         } else {
 
-            STATE.projectstate = "success";
+            STATE.projectState = "success";
 
         }
 
@@ -1127,7 +1127,7 @@ const fetchRepositories = async () => {
 
     } catch (error) {
 
-        STATE.projectstate = "error";
+        STATE.projectState = "error";
 
         STATE.projectError = error.message;
 
@@ -1146,7 +1146,7 @@ const fetchRepositories = async () => {
 
         console.log(
             "Project State:",
-            STATE.projectstate
+            STATE.projectState
         );
 
         console.log(
@@ -1287,7 +1287,7 @@ const renderProjectFilters = () => {
 
     projectFilters.innerHTML = "";
 
-    if (STATE.projectstate !== "success") {
+    if (STATE.projectState !== "success") {
         return;
     }
 
@@ -1361,12 +1361,12 @@ const renderProjects = () => {
     /* 현재 로딩 상태를 접근성 속성에 반영 */
     projectsGrid.setAttribute(
         "aria-busy",
-        String(STATE.projectstate === "loading")
+        String(STATE.projectState === "loading")
     );
 
 
     /* 상태별 화면 렌더링 */
-    switch (STATE.projectstate) {
+    switch (STATE.projectState) {
 
         case "idle":
 
@@ -1470,7 +1470,7 @@ case "error": {
 
 
         /* 중복 요청 방지 */
-        if (STATE.projectstate === "loading") {
+        if (STATE.projectState === "loading") {
 
             return;
 
@@ -1505,7 +1505,7 @@ case "error": {
 const initProjects = async () => {
 
     /* 로딩 상태 설정 */
-    STATE.projectstate = "loading";
+    STATE.projectState = "loading";
 
     renderProjects();
 
