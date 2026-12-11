@@ -1,0 +1,19 @@
+
+body {
+    background-color: #f0f7f7;
+    font-family: Arial, sans-serif;
+    text-align: center;
+    padding: 60px 20px;
+}
+
+h1 {
+    color: #0f766e;
+}
+
+h2 {
+    color: #334155;
+}
+
+p {
+    color: #64748b;
+}
