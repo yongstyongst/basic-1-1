@@ -355,12 +355,15 @@ anchorLinks.forEach((link) => {
 
 });
 
+
 /* ========================================
-   09. Header Scroll Effect
+   09. Scroll Effects
 ======================================== */
 
-/* Header 스타일 변경 기준 */
+/* 스크롤 기준값 */
 const headerScrollThreshold = 60;
+
+const scrollTopThreshold = 300;
 
 
 /* Header 상태를 화면에 반영 */
@@ -374,12 +377,25 @@ const renderHeader = () => {
 };
 
 
+/* 맨 위로 이동 버튼 표시 및 숨김 */
+const renderScrollTop = () => {
+
+    scrollTopButton.classList.toggle(
+        "active",
+        scrollPosition >= scrollTopThreshold
+    );
+
+};
+
+
 /* 현재 스크롤 위치 확인 */
 const handleScroll = () => {
 
     scrollPosition = window.scrollY;
 
     renderHeader();
+
+    renderScrollTop();
 
 };
 
@@ -392,8 +408,37 @@ window.addEventListener(
 );
 
 
+/* 페이지 맨 위로 이동 */
+const scrollToTop = () => {
+
+    const prefersReducedMotion =
+        window.matchMedia(
+            "(prefers-reduced-motion: reduce)"
+        ).matches;
+
+    window.scrollTo({
+
+        top: 0,
+
+        behavior: prefersReducedMotion
+            ? "instant"
+            : "smooth"
+
+    });
+
+};
+
+
+/* 맨 위로 이동 버튼 클릭 이벤트 */
+scrollTopButton.addEventListener(
+    "click",
+    scrollToTop
+);
+
+
 /* 초기 스크롤 상태 적용 */
 handleScroll();
+
 
 
 /* ========================================
