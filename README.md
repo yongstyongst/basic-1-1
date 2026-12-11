@@ -32,8 +32,12 @@ Vanilla JavaScript를 활용하여 웹사이트의 구조,
 
 ## 2. 배포 주소
 
-- GitHub Pages: 배포 후 업데이트 예정
-- GitHub: https://github.com/yongstyongst
+- Live Demo: https://yongstyongst.github.io/basic-1-1/
+- Repository: https://github.com/yongstyongst/basic-1-1
+- GitHub Profile: https://github.com/yongstyongst
+
+GitHub Pages를 활용하여 배포하였으며,
+별도의 프로그램 설치 없이 웹 브라우저에서 접속할 수 있습니다.
 
 ---
 
@@ -49,7 +53,7 @@ Vanilla JavaScript를 활용하여 웹사이트의 구조,
 | Version Control | Git, GitHub |
 | Development Tool | Visual Studio Code |
 | Development Server | Live Server |
-| Deployment | GitHub Pages (예정) |
+| Deployment | GitHub Pages |
 
 ---
 
