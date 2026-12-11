@@ -1480,3 +1480,72 @@ const initProjects = async () => {
 /* 프로젝트 기능 초기 실행 */
 initProjects();
 
+/* ========================================
+   BONUS 02. Hero Typing Animation
+======================================== */
+
+// 타이핑 대상 요소
+const typingText = document.querySelector("#typing-text");
+
+const typingTitle = document.querySelector(".typing-title");
+
+
+// 타이핑 애니메이션 실행
+const initTypingAnimation = () => {
+
+    if (!typingText || !typingTitle) {
+        return;
+    }
+
+    const originalText = typingText.textContent;
+
+    const prefersReducedMotion = window.matchMedia(
+        "(prefers-reduced-motion: reduce)"
+    ).matches;
+
+    if (prefersReducedMotion) {
+        return;
+    }
+
+    const characters = Array.from(originalText);
+
+    const typingSpeed = 100;
+
+    let characterIndex = 0;
+
+    typingTitle.setAttribute("aria-label", originalText);
+
+    typingText.setAttribute("aria-hidden", "true");
+
+    typingText.textContent = "";
+
+    typingTitle.classList.add("is-typing");
+
+
+    const typeCharacter = () => {
+
+        if (characterIndex < characters.length) {
+
+            typingText.textContent += characters[characterIndex];
+
+            characterIndex++;
+
+            setTimeout(typeCharacter, typingSpeed);
+
+        } else {
+
+            typingTitle.classList.remove("is-typing");
+
+            console.log("Typing animation completed.");
+
+        }
+
+    };
+
+    typeCharacter();
+
+};
+
+
+// 타이핑 애니메이션 초기화
+initTypingAnimation();
